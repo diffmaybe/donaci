@@ -1,15 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" x-data="{ 
-    fontSize: localStorage.getItem('donaci_font_size') || 'normal',
-    setFont(size) {
-        this.fontSize = size;
-        localStorage.setItem('donaci_font_size', size);
-    }
-}" :class="{
-    'text-[17px]': fontSize === 'normal',
-    'text-[19px]': fontSize === 'large',
-    'text-[21px]': fontSize === 'extra'
-}">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +27,17 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-900">
+<body x-data="{ 
+    fontSize: localStorage.getItem('donaci_font_size') || 'normal',
+    setFont(size) {
+        this.fontSize = size;
+        localStorage.setItem('donaci_font_size', size);
+    }
+}" :class="{
+    'text-[17px]': fontSize === 'normal',
+    'text-[19px]': fontSize === 'large',
+    'text-[21px]': fontSize === 'extra'
+}" class="min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-900">
     
     <!-- TOP ACCESSIBILITY BAR: PENGATUR UKURAN FONT KHUSUS LANSIA -->
     <aside aria-label="Aksesibilitas Keterbacaan" class="bg-emerald-950 text-white py-2 px-4 sm:px-6 lg:px-8 border-b border-emerald-900">
