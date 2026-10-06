@@ -17,6 +17,15 @@
             <p class="text-sm text-slate-500 mt-1">Silakan masuk menggunakan akun pengurus resmi yayasan</p>
         </div>
 
+        @if(session('success'))
+            <div class="mb-6 p-4 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-800 text-sm font-semibold flex items-center space-x-2">
+                <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
         @if($errors->any())
             <div class="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-sm font-semibold">
                 {{ $errors->first() }}
@@ -30,9 +39,10 @@
                 <input type="email" 
                        id="email" 
                        name="email" 
-                       value="{{ old('email', 'admin@donaci.org') }}" 
+                       value="{{ old('email') }}" 
                        required 
-                       placeholder="admin@donaci.org"
+                       autocomplete="email"
+                       placeholder="nama@email.com"
                        class="w-full px-4 py-3.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 font-medium text-slate-900">
             </div>
 
@@ -41,11 +51,10 @@
                 <input type="password" 
                        id="password" 
                        name="password" 
-                       value="password123"
                        required 
+                       autocomplete="current-password"
                        placeholder="••••••••"
                        class="w-full px-4 py-3.5 border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 font-medium text-slate-900">
-                <p class="text-xs text-slate-400 mt-1">Akun bawaan seeder: <code>admin@donaci.org</code> / <code>password123</code></p>
             </div>
 
             <div class="flex items-center justify-between text-sm">

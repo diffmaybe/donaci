@@ -114,13 +114,24 @@
                 </span>
             </div>
 
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-2 md:space-x-3">
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                     ● Sistem Online
                 </span>
                 <div class="text-sm font-bold text-slate-700 hidden sm:inline">
                     {{ auth()->user()->name ?? 'Admin' }}
                 </div>
+                <form action="{{ route('admin.logout') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" 
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs md:text-sm font-extrabold text-rose-700 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200 transition shadow-xs cursor-pointer"
+                            title="Keluar dari Panel Admin">
+                        <svg class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </form>
             </div>
         </header>
 
