@@ -109,11 +109,11 @@
                     <!-- RINCIAN TEKNIS PEMBAYARAN -->
                     <div class="mt-6 border-t border-slate-100 pt-4">
                         @if($donation->payment_channel === 'MANUAL_BSI')
-                            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Rincian Transfer Manual (BSI)</h3>
+                            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Rincian Rekening BSI</h3>
                             <div class="grid grid-cols-2 gap-3 text-xs bg-teal-50/60 p-3.5 rounded-xl border border-teal-200">
                                 <div>
                                     <span class="text-slate-500 block">Metode Pembayaran:</span>
-                                    <span class="font-extrabold text-teal-950">Transfer Manual Bank Syariah Indonesia</span>
+                                    <span class="font-extrabold text-teal-950">Bank Syariah Indonesia (BSI)</span>
                                 </div>
                                 <div>
                                     <span class="text-slate-500 block">Nomor Rekening Tujuan:</span>
@@ -193,6 +193,31 @@
             <!-- KOLOM KANAN: AKSI CEPAT PENGURUS (4 Kolom) -->
             <div class="lg:col-span-4 space-y-5">
                 
+                <!-- KARTU BUKTI TRANSFER SCREENSHOT (JIKA ADA) -->
+                @if($donation->proof_image)
+                    <div class="bg-white rounded-2xl border-2 border-emerald-300 shadow-xs p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>📸</span>
+                                <span>Bukti Transfer Donatur</span>
+                            </h3>
+                            <span class="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                {{ $donation->proof_uploaded_at ? $donation->proof_uploaded_at->format('d/m/Y H:i') : 'Tersedia' }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 text-center">
+                            <a href="{{ asset($donation->proof_image) }}" target="_blank" title="Klik untuk membuka screenshot ukuran penuh">
+                                <img src="{{ asset($donation->proof_image) }}" alt="Bukti Transfer {{ $donation->invoice_number }}" class="w-full max-h-72 object-contain mx-auto hover:opacity-90 transition">
+                            </a>
+                        </div>
+                        <div class="text-center pt-1">
+                            <a href="{{ asset($donation->proof_image) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-800 hover:text-emerald-950 underline">
+                                <span>Buka Gambar Ukuran Penuh ↗</span>
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
                 <!-- KARTU AKSI CEPAT -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
                     <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Aksi Pengurus</h3>

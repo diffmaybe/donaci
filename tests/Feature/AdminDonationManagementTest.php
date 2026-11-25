@@ -109,4 +109,41 @@ class AdminDonationManagementTest extends TestCase
         $response->assertStatus(200);
         $this->assertStringContainsString('text/csv', $response->headers->get('content-type'));
     }
+
+    public function test_admin_can_update_donation_data_via_popup_modal(): void
+    {
+        $donation = Donation::create([
+            'invoice_number' => 'DNC-EDIT-001',
+            'campaign_id' => 1,
+            'donor_name' => 'Donatur Lama',
+            'donor_email' => 'lama@example.com',
+            'donor_phone' => '081234567890',
+            'donation_amount' => 50000,
+            'fee_amount' => 0,
+            'total_amount' => 50000,
+            'payment_channel' => 'MANUAL_BSI',
+            'payment_status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($this->admin)->put(route('admin.donations.update', $donation->id), [
+            'donor_name' => 'Donatur Baru Terverifikasi',
+            'donor_email' => 'baru@example.com',
+            'donor_phone' => '089876543210',
+            'total_amount' => 100000,
+            'payment_status' => 'paid',
+            'prayer_note' => 'Semoga berkah selalu',
+            'is_anonymous' => 1,
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $donation->refresh();
+        $this->assertEquals('Donatur Baru Terverifikasi', $donation->donor_name);
+        $this->assertEquals('baru@example.com', $donation->donor_email);
+        $this->assertEquals('089876543210', $donation->donor_phone);
+        $this->assertEquals(100000, (int) $donation->total_amount);
+        $this->assertEquals('paid', $donation->payment_status);
+        $this->assertTrue($donation->is_anonymous);
+        $this->assertEquals('Semoga berkah selalu', $donation->prayer_note);
+    }
 }

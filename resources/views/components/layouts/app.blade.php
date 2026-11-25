@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Donaci - Platform Donasi Lembaga' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,141 +18,155 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background-color: #F8FAFC;
+            background-color: #F1F5F9;
             color: #0F172A;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Kontras tinggi & garis tepi tegas untuk lansia */
         input, select, textarea, button {
             touch-action: manipulation;
         }
     </style>
 </head>
-<body x-data="{ 
-    fontSize: localStorage.getItem('donaci_font_size') || 'normal',
-    setFont(size) {
-        this.fontSize = size;
-        localStorage.setItem('donaci_font_size', size);
-    }
-}" :class="{
-    'text-[17px]': fontSize === 'normal',
-    'text-[19px]': fontSize === 'large',
-    'text-[21px]': fontSize === 'extra'
-}" class="min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-900">
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
     
-    <!-- TOP ACCESSIBILITY BAR: PENGATUR UKURAN FONT KHUSUS LANSIA -->
-    <aside aria-label="Aksesibilitas Keterbacaan" class="bg-emerald-950 text-white py-2 px-4 sm:px-6 lg:px-8 border-b border-emerald-900">
-        <div class="max-w-7xl mx-auto flex items-center justify-between text-xs sm:text-sm gap-2">
-            <div class="flex items-center space-x-2 min-w-0">
-                <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 bg-emerald-400 rounded-full animate-pulse shrink-0"></span>
-                <span class="font-medium text-emerald-100 truncate text-[11px] sm:text-xs">Lembaga Terverifikasi & Bebas Biaya</span>
-            </div>
-            
-            <!-- Font Scaler -->
-            <div class="flex items-center space-x-1 shrink-0">
-                <span class="text-emerald-200 mr-1 hidden sm:inline text-xs font-semibold">Ukuran Huruf:</span>
-                <button type="button" 
-                        @click="setFont('normal')"
-                        :class="fontSize === 'normal' ? 'bg-emerald-600 text-white font-bold ring-1 ring-white' : 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800'"
-                        class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-xs transition cursor-pointer" title="Ukuran Font Standar">
-                    A
-                </button>
-                <button type="button" 
-                        @click="setFont('large')"
-                        :class="fontSize === 'large' ? 'bg-emerald-600 text-white font-bold ring-1 ring-white' : 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800'"
-                        class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-xs sm:text-sm transition font-bold cursor-pointer" title="Ukuran Font Besar">
-                    A+
-                </button>
-                <button type="button" 
-                        @click="setFont('extra')"
-                        :class="fontSize === 'extra' ? 'bg-emerald-600 text-white font-bold ring-1 ring-white' : 'bg-emerald-900 text-emerald-300 hover:bg-emerald-800'"
-                        class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded text-xs sm:text-base transition font-extrabold cursor-pointer" title="Ukuran Font Sangat Besar (Untuk Orang Tua)">
-                    A++
-                </button>
-            </div>
-        </div>
-    </aside>
-
-    <!-- HEADER / NAVBAR -->
-    <header class="bg-white border-b-2 border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2">
-            <a href="{{ route('home') }}" class="flex items-center space-x-2.5 sm:space-x-3 group min-w-0">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 bg-emerald-800 rounded-xl flex items-center justify-center text-white font-extrabold text-xl sm:text-2xl shadow-sm group-hover:bg-emerald-900 transition shrink-0">
-                    D
-                </div>
-                <div class="min-w-0">
-                    <span class="block text-lg sm:text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none group-hover:text-emerald-800 transition">
-                        Donaci
-                    </span>
-                    <span class="block text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5 tracking-wide truncate max-w-[160px] sm:max-w-xs">
-                        {{ \App\Models\Setting::get('institution_name', 'Donaci Peduli Sesama') }}
-                    </span>
-                </div>
-            </a>
-
-            <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
-                <a href="{{ route('home') }}" class="px-3 sm:px-4 py-2 text-sm sm:text-base font-bold text-slate-700 hover:text-emerald-800 rounded-lg hover:bg-slate-100 transition whitespace-nowrap">
-                    Semua Program
+    <!-- APP CONTAINER (ALA KITABISA: TAMPILAN MOBILE APP FRAME TETAP DI DESKTOP) -->
+    <div class="w-full max-w-[480px] min-h-screen mx-auto bg-white shadow-2xl border-x border-slate-200/80 flex flex-col relative">
+        
+        <!-- HEADER / NAVBAR -->
+        <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-xs">
+            <div class="px-4 py-3 flex items-center justify-between gap-2">
+                <a href="{{ route('home') }}" class="flex items-center group py-0.5">
+                    <img src="{{ asset('images/logo-yakesma.png') }}" alt="YAKESMA" class="h-9 sm:h-10 w-auto object-contain shrink-0">
                 </a>
-            </div>
-        </div>
-    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-        @if(session('success'))
-            <div class="mb-6 p-4 md:p-5 bg-emerald-50 border-2 border-emerald-400 rounded-2xl text-emerald-900 flex items-start space-x-3 shadow-sm">
-                <svg class="w-7 h-7 text-emerald-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div class="text-base md:text-lg font-bold">
-                    {{ session('success') }}
+                <div class="flex items-center space-x-2 shrink-0">
+                    @auth
+                        @if(auth()->user()->role === 'donatur')
+                            <a href="{{ route('donor.dashboard') }}" class="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-full transition shadow-2xs">
+                                <span class="w-5 h-5 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[10px] font-black">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                </span>
+                                <span class="truncate max-w-[90px]">{{ explode(' ', auth()->user()->name)[0] }}</span>
+                            </a>
+                        @else
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-1 px-3 py-1.5 text-xs font-extrabold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-full transition shadow-2xs">
+                                <span>⚡ Panel</span>
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="px-3.5 py-1.5 text-xs font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 rounded-full transition whitespace-nowrap shadow-2xs">
+                            Masuk / Daftar
+                        </a>
+                    @endauth
                 </div>
             </div>
-        @endif
+        </header>
 
-        {{ $slot }}
-    </main>
-
-    <!-- FOOTER RESMI LEMBAGA -->
-    <footer class="bg-white border-t-2 border-slate-200 mt-12 py-10 px-4 sm:px-6 lg:px-8 text-slate-600">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-base">
-            <div>
-                <div class="flex items-center space-x-2 mb-3">
-                    <div class="w-8 h-8 bg-emerald-800 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-                        D
+        <!-- MAIN CONTENT -->
+        <main class="flex-grow w-full px-3.5 py-4">
+            @if(session('success'))
+                <div class="mb-5 p-3.5 bg-emerald-50 border-2 border-emerald-400 rounded-2xl text-emerald-900 flex items-start space-x-2.5 shadow-xs">
+                    <svg class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="text-xs sm:text-sm font-bold">
+                        {{ session('success') }}
                     </div>
-                    <span class="text-xl font-extrabold text-slate-900">Donaci</span>
                 </div>
-                <p class="text-slate-600 text-sm md:text-base leading-relaxed">
-                    Sistem Penghimpunan Donasi Daring Mandiri Lembaga. Setiap rupiah donasi Anda disalurkan secara amanah, transparan, dan dapat dipertanggungjawabkan.
-                </p>
-            </div>
+            @endif
 
-            <div>
-                <h4 class="font-bold text-slate-900 text-lg mb-3">Legalitas & Kantor</h4>
-                <p class="text-sm md:text-base text-slate-600 leading-relaxed">
-                    SK Kemenkumham: AHU-0012938.AH.01.04.Tahun 2024<br>
-                    Alamat: Gedung Dakwah & Kemanusiaan Lt. 2, Jl. Kebaikan No. 10, Jakarta.<br>
-                    WhatsApp: 0812-3456-7890
-                </p>
-            </div>
+            {{ $slot }}
+        </main>
 
-            <div>
-                <h4 class="font-bold text-slate-900 text-lg mb-3">Keamanan Pembayaran</h4>
-                <p class="text-sm md:text-base text-slate-600 leading-relaxed mb-3">
-                    Transaksi diproses secara terenkripsi dan otomatis melalui gerbang pembayaran <strong>Tripay</strong>, serta notifikasi resmi via <strong>Mailketing</strong>.
-                </p>
-                <div class="inline-flex items-center space-x-2 bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700">
-                    <span>🔒 SSL 256-Bit Encrypted</span>
+        <!-- FOOTER RESMI LEMBAGA (ALA MOBILE APP) -->
+        <footer class="bg-slate-50 border-t border-slate-200 mt-6 py-8 px-4 text-slate-600 text-xs">
+            <div class="space-y-6">
+                <div>
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="{{ asset('images/logo-yakesma.png') }}" alt="{{ \App\Models\Setting::get('institution_name', 'YAKESMA') }}" class="h-7 w-auto object-contain">
+                        <span class="text-sm font-extrabold text-slate-900">{{ \App\Models\Setting::get('institution_name', 'Laznas Yakesma Riau') }}</span>
+                    </div>
+                    <p class="text-slate-500 text-xs leading-relaxed">
+                        Sistem Penghimpunan Donasi Daring Mandiri Lembaga. Setiap rupiah donasi Anda disalurkan secara amanah, transparan, dan dapat dipertanggungjawabkan.
+                    </p>
+                </div>
+
+                <div class="border-t border-slate-200/80 pt-4">
+                    <h4 class="font-bold text-slate-900 text-xs mb-1.5">Legalitas & Kantor</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        SK Kemenkumham: AHU-0012938.AH.01.04.Tahun 2024<br>
+                        Alamat: {{ \App\Models\Setting::get('institution_address', 'Jl. Tapah No.20, Tengkerang Bar., Marpoyan Damai, Kota Pekanbaru, Riau 28124') }}<br>
+                        WhatsApp: {{ \App\Models\Setting::get('institution_phone', '08115444405') }}<br>
+                        @if(\App\Models\Setting::get('institution_email'))
+                            Email: {{ \App\Models\Setting::get('institution_email') }}
+                        @endif
+                    </p>
+                </div>
+
+                <div class="border-t border-slate-200/80 pt-4">
+                    <h4 class="font-bold text-slate-900 text-xs mb-1.5">Keamanan Pembayaran</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mb-2.5">
+                        Transaksi diproses secara terenkripsi dan otomatis melalui gerbang pembayaran <strong>Tripay</strong> & <strong>BSI</strong>.
+                    </p>
+                    <div class="inline-flex items-center space-x-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-700">
+                        <span>🔒 SSL 256-Bit Encrypted</span>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="max-w-7xl mx-auto border-t border-slate-200 mt-8 pt-6 text-center text-sm text-slate-500">
-            &copy; {{ date('Y') }} {{ \App\Models\Setting::get('institution_name', 'Donaci Peduli Sesama') }}. Hak Cipta Dilindungi Undang-Undang.
-        </div>
-    </footer>
+            <div class="border-t border-slate-200 mt-6 pt-4 text-center text-[11px] text-slate-400">
+                &copy; {{ date('Y') }} {{ \App\Models\Setting::get('institution_name', 'Donaci Peduli Sesama') }}. Hak Cipta Dilindungi Undang-Undang.
+                <span class="mx-1">•</span>
+                <a href="{{ route('admin.login') }}" class="text-slate-400 hover:text-slate-600 hover:underline">Akses Pengurus</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Helper Global Salin ke Clipboard -->
+    <script>
+        window.copyToClipboard = function(text) {
+            if (!text && text !== 0) return Promise.resolve(false);
+            text = String(text).trim();
+
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text).then(function() {
+                    return true;
+                }).catch(function() {
+                    return fallbackCopyText(text);
+                });
+            } else {
+                return Promise.resolve(fallbackCopyText(text));
+            }
+        };
+
+        function fallbackCopyText(text) {
+            try {
+                var textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.top = "0";
+                textArea.style.left = "0";
+                textArea.style.width = "2em";
+                textArea.style.height = "2em";
+                textArea.style.padding = "0";
+                textArea.style.border = "none";
+                textArea.style.outline = "none";
+                textArea.style.boxShadow = "none";
+                textArea.style.background = "transparent";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                textArea.setSelectionRange(0, 99999);
+                var successful = document.execCommand('copy');
+                document.body.removeChild(textArea);
+                return successful;
+            } catch (err) {
+                console.warn('Fallback copy error:', err);
+                return false;
+            }
+        }
+    </script>
 
     @livewireScripts
 </body>

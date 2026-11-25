@@ -9,8 +9,16 @@
     <div style="max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border-radius: 12px; border: 2px solid #E2E8F0; overflow: hidden;">
         <!-- Header -->
         <div style="background-color: #0D6838; padding: 24px; text-align: center; color: #FFFFFF;">
-            <h1 style="margin: 0; font-size: 24px; font-weight: bold;">{{ $institutionName }}</h1>
-            <p style="margin: 6px 0 0 0; font-size: 16px; opacity: 0.9;">Instruksi Pembayaran Donasi</p>
+            @php
+                $logoUrl = 'https://images.seeklogo.com/logo-png/38/1/yakesma-laznas-logo-png_seeklogo-386122.png';
+            @endphp
+            <div style="margin-bottom: 14px;">
+                <div style="background-color: #FFFFFF; display: inline-block; padding: 8px 20px; border-radius: 10px;">
+                    <img src="{{ $logoUrl }}" alt="{{ $institutionName }}" style="height: 44px; width: auto; max-width: 220px; display: block; border: 0;">
+                </div>
+            </div>
+            <h1 style="margin: 0; font-size: 22px; font-weight: bold; color: #FFFFFF;">{{ $institutionName }}</h1>
+            <p style="margin: 6px 0 0 0; font-size: 14px; color: #DCFCE7; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Instruksi Pembayaran Donasi</p>
         </div>
 
         <!-- Body -->
@@ -43,7 +51,7 @@
 
                 @if($donation->payment_channel === 'MANUAL_BSI')
                     <div style="margin-top: 20px; border-top: 1px solid #BBF7D0; padding-top: 16px;">
-                        <span style="font-size: 14px; color: #166534;">Metode: <strong>Transfer Manual Bank Syariah Indonesia (BSI)</strong></span>
+                        <span style="font-size: 14px; color: #166534;">Metode: <strong>Bank Syariah Indonesia (BSI)</strong></span>
                         <div style="font-size: 14px; color: #475569; margin-top: 4px;">Nomor Rekening BSI Resmi Yayasan:</div>
                         <div style="font-size: 26px; font-weight: bold; letter-spacing: 2px; color: #0F172A; margin: 8px 0; background: #FFFFFF; padding: 10px; border-radius: 6px; border: 1px solid #CBD5E1;">
                             {{ $donation->tripay_pay_code }}

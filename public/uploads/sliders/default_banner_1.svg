@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 350" width="650" height="350">
+  <defs>
+    <linearGradient id="bgGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#044E32" />
+      <stop offset="50%" stop-color="#065F46" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </linearGradient>
+    <radialGradient id="circleGrad" cx="90%" cy="20%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="650" height="350" rx="24" fill="url(#bgGrad1)" />
+  <circle cx="580" cy="80" r="180" fill="url(#circleGrad)" />
+  <circle cx="90" cy="300" r="140" fill="url(#circleGrad)" />
+  
+  <!-- Badge: Lebar pill responsif dan luas mengikuti panjang teks -->
+  <rect x="40" y="38" width="250" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.2" />
+  <circle cx="58" cy="54" r="5" fill="#6EE7B7" />
+  <text x="74" y="59" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11.5" font-weight="800" fill="#ECFDF5" letter-spacing="0.5">LEMBAGA RESMI &amp; AMANAH</text>
+
+  <!-- Title -->
+  <text x="40" y="125" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">Salurkan Donasi Terbaik Anda</text>
+  <text x="40" y="165" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="24" font-weight="800" fill="#A7F3D0">Untuk Mereka yang Membutuhkan</text>
+
+  <!-- Subtitle -->
+  <text x="40" y="215" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="500" fill="#E2E8F0">Setiap kebaikan yang Anda berikan menghidupkan harapan sesama.</text>
+
+  <!-- Button Pill -->
+  <rect x="40" y="250" width="180" height="44" rx="14" fill="#F59E0B" />
+  <text x="70" y="278" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Donasi Sekarang →</text>
+</svg>

@@ -9,6 +9,7 @@ use App\Models\Setting;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class MailketingService
 {
@@ -136,10 +137,22 @@ class MailketingService
         ';
 
         if ($this->isSimulatedToken()) {
+            $defaultMailer = config('mail.default');
+            if ($defaultMailer && $defaultMailer !== 'log') {
+                $sent = $this->sendEmail($recipientEmail, $subject, $htmlContent, 'test_email');
+                if ($sent) {
+                    return [
+                        'success' => true,
+                        'is_simulated' => false,
+                        'message' => "Email uji coba berhasil dikirim ke {$recipientEmail} via SMTP fallback.",
+                    ];
+                }
+            }
+
             return [
                 'success' => false,
                 'is_simulated' => true,
-                'message' => 'Token API Mailketing saat ini masih bernilai default. Silakan masukkan Token API asli di bawah ini.',
+                'message' => 'Token API Mailketing saat ini masih bernilai dummy (DEV_MAILKETING_TOKEN). Silakan masukkan Token API asli di bawah ini atau konfigurasikan SMTP di .env.',
             ];
         }
 
@@ -191,12 +204,39 @@ class MailketingService
             'delivery_status' => 'queued',
         ]);
 
-        // Jika mode lokal/token placeholder, jalankan simulasi dan catat di log
+        // Jika mode lokal/token placeholder, periksa apakah ada SMTP fallback atau jalankan simulasi
         if ($this->isSimulatedToken()) {
-            Log::info("Mailketing Simulation Mode: Email '{$subject}' untuk {$recipientEmail} tidak dikirim ke internet karena API token masih bernilai dummy.");
+            $defaultMailer = config('mail.default');
+            if ($defaultMailer && $defaultMailer !== 'log') {
+                try {
+                    Mail::html($htmlContent, function ($message) use ($recipientEmail, $subject) {
+                        $message->to($recipientEmail)
+                            ->subject($subject)
+                            ->from($this->senderEmail, $this->senderName);
+                    });
+
+                    $emailLog->update([
+                        'delivery_status' => 'sent',
+                        'mailketing_message_id' => 'SMTP-'.uniqid(),
+                    ]);
+
+                    return true;
+                } catch (Exception $e) {
+                    Log::error('SMTP Fallback Error: '.$e->getMessage());
+                    $emailLog->update([
+                        'delivery_status' => 'failed',
+                        'error_message' => 'SMTP Fallback Error: '.$e->getMessage(),
+                    ]);
+
+                    return false;
+                }
+            }
+
+            Log::info("Mailketing Simulation Mode: Email '{$subject}' untuk {$recipientEmail} tidak dikirim ke internet karena API token masih bernilai dummy dan SMTP belum dikonfigurasi.");
 
             $emailLog->update([
-                'delivery_status' => 'sent',
+                'delivery_status' => 'simulated',
+                'error_message' => 'Mode Simulasi: Token API Mailketing masih bernilai dummy (DEV_MAILKETING_TOKEN). Masukkan Token API asli di Panel Admin > Pengaturan atau atur SMTP di .env.',
                 'mailketing_message_id' => 'SIMULATED-'.uniqid(),
             ]);
 
@@ -204,10 +244,9 @@ class MailketingService
         }
 
         try {
-            // Sesuai spesifikasi resmi Mailketing API v1:
-            // Endpoint: POST https://api.mailketing.co.id/api/v1/send
-            // Content-Type: application/x-www-form-urlencoded (asForm)
-            $response = Http::asForm()->post($this->baseUrl.'/send', [
+            // Sesuai spesifikasi resmi Mailketing API:
+            // 1. Coba endpoint v1 (POST https://api.mailketing.co.id/api/v1/send via x-www-form-urlencoded)
+            $response = Http::asForm()->timeout(15)->post($this->baseUrl.'/send', [
                 'api_token' => $this->apiToken,
                 'from_name' => $this->senderName,
                 'from_email' => $this->senderEmail,
@@ -215,6 +254,21 @@ class MailketingService
                 'subject' => $subject,
                 'content' => $htmlContent,
             ]);
+
+            // 2. Jika v1 mengembalikan 404, coba fallback ke v2 (JSON dengan Bearer header)
+            if ($response->status() === 404) {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer '.$this->apiToken,
+                    'X-Api-Token' => $this->apiToken,
+                    'Accept' => 'application/json',
+                ])->timeout(15)->post('https://api.mailketing.co.id/api/v2/send', [
+                    'from_name' => $this->senderName,
+                    'from_email' => $this->senderEmail,
+                    'recipient' => $recipientEmail,
+                    'subject' => $subject,
+                    'content' => $htmlContent,
+                ]);
+            }
 
             $body = $response->body();
             $jsonData = $response->json();

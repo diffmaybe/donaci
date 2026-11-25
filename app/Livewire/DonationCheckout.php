@@ -128,6 +128,20 @@ class DonationCheckout extends Component
         $this->campaign = $campaign;
         $this->loadSettings($tripayService);
 
+        // Jika donatur sedang login, otomatis isikan data profilnya agar donasi lebih cepat
+        if (auth()->check()) {
+            $user = auth()->user();
+            if (empty($this->donorName)) {
+                $this->donorName = (string) $user->name;
+            }
+            if (empty($this->donorEmail)) {
+                $this->donorEmail = (string) $user->email;
+            }
+            if (empty($this->donorPhone) && ! empty($user->phone)) {
+                $this->donorPhone = (string) $user->phone;
+            }
+        }
+
         if ($this->paymentMethodMode === 'manual_bsi') {
             $this->paymentChannel = 'MANUAL_BSI';
             $this->uniqueCode = 0;
@@ -180,10 +194,10 @@ class DonationCheckout extends Component
     {
         if ($this->paymentChannel === 'MANUAL_BSI') {
             return [
-                'category' => 'Transfer Manual Bank Syariah',
+                'category' => 'Bank Syariah Indonesia',
                 'channel' => [
                     'code' => 'MANUAL_BSI',
-                    'name' => 'Transfer Manual BSI',
+                    'name' => 'BSI',
                 ],
             ];
         }

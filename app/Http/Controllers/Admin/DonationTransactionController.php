@@ -65,6 +65,80 @@ class DonationTransactionController extends Controller
     }
 
     /**
+     * Update data donasi dari pop-up modal admin
+     */
+    public function update(Request $request, int $id, MailketingService $mailketingService): RedirectResponse
+    {
+        $donation = Donation::findOrFail($id);
+
+        $validated = $request->validate([
+            'donor_name' => 'required|string|max:150',
+            'donor_email' => 'required|email|max:150',
+            'donor_phone' => 'nullable|string|max:30',
+            'is_anonymous' => 'nullable|boolean',
+            'prayer_note' => 'nullable|string|max:1000',
+            'total_amount' => 'required|numeric|min:1000',
+            'payment_status' => 'required|in:pending,paid,expired,failed',
+        ], [
+            'donor_name.required' => 'Nama donatur wajib diisi.',
+            'donor_email.required' => 'Email donatur wajib diisi.',
+            'total_amount.required' => 'Nominal donasi wajib diisi.',
+            'total_amount.min' => 'Nominal donasi minimal Rp 1.000.',
+        ]);
+
+        $oldStatus = $donation->payment_status;
+        $newStatus = $validated['payment_status'];
+        $oldDonationAmount = (float) $donation->donation_amount;
+        $newTotal = (float) $validated['total_amount'];
+        $newDonationAmount = max(0, $newTotal - (float) $donation->fee_amount);
+
+        DB::transaction(function () use ($donation, $validated, $oldStatus, $newStatus, $oldDonationAmount, $newTotal, $newDonationAmount, $request, $mailketingService) {
+            $donation->update([
+                'donor_name' => $validated['donor_name'],
+                'donor_email' => $validated['donor_email'],
+                'donor_phone' => $validated['donor_phone'] ?? null,
+                'is_anonymous' => $request->boolean('is_anonymous'),
+                'prayer_note' => $validated['prayer_note'] ?? null,
+                'donation_amount' => $newDonationAmount,
+                'total_amount' => $newTotal,
+                'payment_status' => $newStatus,
+                'paid_at' => ($newStatus === 'paid' && $oldStatus !== 'paid') ? now() : ($newStatus === 'paid' ? $donation->paid_at : null),
+            ]);
+
+            // Jika status berubah dari bukan paid ke paid
+            if ($oldStatus !== 'paid' && $newStatus === 'paid') {
+                $donation->campaign->increment('collected_amount', $donation->donation_amount);
+                $donation->campaign->increment('donor_count', 1);
+
+                if ($donation->donor) {
+                    $donation->donor->increment('total_donated', $donation->donation_amount);
+                    $donation->donor->increment('donation_count', 1);
+                }
+
+                try {
+                    $mailketingService->sendDonationReceipt($donation);
+                } catch (Exception $e) {
+                    // Abaikan kendala gateway email saat update manual
+                }
+            } elseif ($oldStatus === 'paid' && $newStatus !== 'paid') {
+                // Jika status dibatalkan dari paid ke pending/failed
+                $donation->campaign->decrement('collected_amount', min($donation->campaign->collected_amount, $oldDonationAmount));
+                $donation->campaign->decrement('donor_count', max(0, 1));
+            } elseif ($oldStatus === 'paid' && $newStatus === 'paid' && $oldDonationAmount !== $newDonationAmount) {
+                // Jika nominal donasi diubah saat status tetap paid
+                $diff = $newDonationAmount - $oldDonationAmount;
+                if ($diff > 0) {
+                    $donation->campaign->increment('collected_amount', $diff);
+                } else {
+                    $donation->campaign->decrement('collected_amount', abs($diff));
+                }
+            }
+        });
+
+        return back()->with('success', "Data transaksi {$donation->invoice_number} berhasil diperbarui!");
+    }
+
+    /**
      * Konfirmasi Manual Donasi Menjadi Lunas (Verifikasi Pengurus)
      */
     public function markAsPaid(int $id, MailketingService $mailketingService): RedirectResponse

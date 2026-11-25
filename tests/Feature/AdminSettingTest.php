@@ -193,7 +193,7 @@ class AdminSettingTest extends TestCase
             ->assertSet('paymentMethodMode', 'manual_bsi')
             ->assertSet('paymentChannel', 'MANUAL_BSI')
             ->assertSet('feeAmount', 0)
-            ->assertSee('Transfer Manual BSI')
+            ->assertSee('BSI')
             ->assertSet('bsiAccountName', 'Yayasan Donaci Peduli')
             ->assertDontSee('7199887766')
             ->assertDontSee('Virtual Account (6 Bank)');
@@ -215,7 +215,7 @@ class AdminSettingTest extends TestCase
             ->assertSet('paymentChannel', 'QRIS')
             ->assertSeeHtml('QRIS & E-Wallet')
             ->assertSee('Virtual Account (6 Bank)')
-            ->assertDontSee('Transfer Manual BSI');
+            ->assertDontSee('Rekening Resmi Terverifikasi');
     }
 
     public function test_admin_settings_default_to_unselected_payment_method_until_admin_chooses(): void

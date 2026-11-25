@@ -8,6 +8,7 @@ use App\Models\Donation;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -39,7 +40,7 @@ class ManualBsiPaymentTest extends TestCase
         Setting::set('payment_method_mode', 'both', 'payment');
 
         Livewire::test(DonationCheckout::class, ['campaign' => $this->campaign])
-            ->assertSee('Transfer Manual BSI')
+            ->assertSee('BSI')
             ->assertSeeHtml('QRIS & E-Wallet')
             ->assertSee('Virtual Account (6 Bank)')
             ->assertSee('Gerai Minimarket')
@@ -55,7 +56,7 @@ class ManualBsiPaymentTest extends TestCase
         Livewire::test(DonationCheckout::class, ['campaign' => $this->campaign])
             ->assertSet('paymentChannel', 'MANUAL_BSI')
             ->assertSet('feeAmount', 0)
-            ->assertSee('Transfer Manual BSI')
+            ->assertSee('BSI')
             ->assertSee('Rekening Resmi Terverifikasi')
             ->assertDontSee('7123456789')
             ->assertDontSee('Virtual Account (6 Bank)');
@@ -69,7 +70,7 @@ class ManualBsiPaymentTest extends TestCase
             ->assertSet('paymentChannel', 'QRIS')
             ->assertSeeHtml('QRIS & E-Wallet')
             ->assertSee('Virtual Account (6 Bank)')
-            ->assertDontSee('Transfer Manual BSI');
+            ->assertDontSee('Rekening Resmi Terverifikasi');
     }
 
     public function test_user_can_submit_manual_bsi_donation_with_zero_fee_and_unique_code(): void
@@ -167,18 +168,17 @@ class ManualBsiPaymentTest extends TestCase
         $this->assertNotNull($donation);
         $this->assertGreaterThanOrEqual(101, $donation->unique_code);
 
-        // 4. Upon redirection to status page, official BSI account number and separated unique code are revealed
+        // 4. Upon redirection to status page, official BSI account number and total transfer are revealed
         $response = $this->get(route('donation.status', $donation->invoice_number));
         $response->assertStatus(200);
         $response->assertSee('7123456789');
         $response->assertSee('Salin Nomor Rekening BSI');
         $response->assertSee('Salin Nominal Transfer');
-        $response->assertSee('Nominal Donasi Murni');
-        $response->assertSee('Kode Unik Transaksi');
-        $response->assertSee('Konfirmasi Bukti Transfer via WhatsApp');
+        $response->assertSee('Kirim Bukti Transfer');
+        $response->assertDontSee('Konfirmasi Bukti Transfer via WhatsApp');
     }
 
-    public function test_donation_status_page_displays_bsi_rekening_and_whatsapp_button(): void
+    public function test_donation_status_page_displays_bsi_rekening_and_proof_upload(): void
     {
         $donation = Donation::create([
             'invoice_number' => 'DNC-BSI-999',
@@ -203,8 +203,53 @@ class ManualBsiPaymentTest extends TestCase
         $response->assertSee('Bank Syariah Indonesia (BSI)');
         $response->assertSee('Salin Nomor Rekening BSI');
         $response->assertSee('Salin Nominal Transfer');
-        $response->assertSee('Kode Unik Transaksi');
-        $response->assertSee('Konfirmasi Bukti Transfer via WhatsApp');
+        $response->assertSee('Kirim Bukti Transfer');
+        $response->assertDontSee('Konfirmasi Bukti Transfer via WhatsApp');
+    }
+
+    public function test_donor_can_upload_transfer_proof_screenshot(): void
+    {
+        $donation = Donation::create([
+            'invoice_number' => 'DNC-BSI-PROOF-1',
+            'campaign_id' => $this->campaign->id,
+            'donor_name' => 'Fatimah Zahra',
+            'donor_email' => 'fatimah@gmail.com',
+            'donor_phone' => '081298765432',
+            'donation_amount' => 100000,
+            'fee_amount' => 0,
+            'unique_code' => 345,
+            'total_amount' => 100345,
+            'payment_method' => 'MANUAL_TRANSFER',
+            'payment_channel' => 'MANUAL_BSI',
+            'payment_status' => 'pending',
+            'tripay_pay_code' => '7123456789',
+        ]);
+
+        $file = UploadedFile::fake()->image('bukti_transfer.jpg', 600, 800);
+
+        $response = $this->post(route('donation.proof.upload', $donation->invoice_number), [
+            'proof_image' => $file,
+        ]);
+
+        $response->assertRedirect(route('donation.status', $donation->invoice_number));
+        $response->assertSessionHas('success');
+
+        $donation->refresh();
+        $this->assertNotNull($donation->proof_image);
+        $this->assertNotNull($donation->proof_uploaded_at);
+        $this->assertFileExists(public_path($donation->proof_image));
+
+        // Status page should now display confirmation and remove payment transaction cards
+        $statusView = $this->get(route('donation.status', $donation->invoice_number));
+        $statusView->assertStatus(200);
+        $statusView->assertSee('Bukti transfer berhasil dikirim! Admin yayasan akan segera memeriksa dan memverifikasi donasi Anda.');
+        $statusView->assertDontSee('Salin Nominal Transfer');
+        $statusView->assertDontSee('Salin Nomor Rekening BSI');
+
+        // Clean up test file
+        if (file_exists(public_path($donation->proof_image))) {
+            unlink(public_path($donation->proof_image));
+        }
     }
 
     public function test_admin_can_view_and_manually_confirm_bsi_payment(): void
@@ -228,12 +273,12 @@ class ManualBsiPaymentTest extends TestCase
         // Check in admin donations list
         $indexResponse = $this->actingAs($this->admin)->get(route('admin.donations.index'));
         $indexResponse->assertStatus(200);
-        $indexResponse->assertSee('Manual BSI');
+        $indexResponse->assertSee('BSI');
 
         // Check in admin donation detail
         $showResponse = $this->actingAs($this->admin)->get(route('admin.donations.show', $donation->id));
         $showResponse->assertStatus(200);
-        $showResponse->assertSee('Rincian Transfer Manual (BSI)');
+        $showResponse->assertSee('Rincian Rekening BSI');
         $showResponse->assertSee('Konfirmasi Lunas Manual');
 
         // Admin confirms manual payment
@@ -274,7 +319,7 @@ class ManualBsiPaymentTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Metode Pembayaran Yang Sedang Digunakan');
-        $response->assertSee('Hanya Transfer Manual BSI');
+        $response->assertSee('Hanya BSI');
         $response->assertSee('✓ Checklist Aktif');
         $response->assertSee('AKTIF');
     }

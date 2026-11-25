@@ -16,6 +16,18 @@
             </div>
         </div>
 
+        <!-- SUB-NAVIGASI TABS (PROGRAM & KATEGORI) -->
+        <div class="flex items-center space-x-2 border-b border-slate-200 pb-3">
+            <a href="{{ route('admin.campaigns.index') }}" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-emerald-800 text-white shadow-xs">
+                📋 Daftar Program Kampanye
+            </a>
+            <a href="{{ route('admin.categories.index') }}" 
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-slate-200">
+                🏷 Kategori Program
+            </a>
+        </div>
+
         <!-- STATISTIK RINGKAS PROGRAM -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">

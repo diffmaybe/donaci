@@ -34,6 +34,8 @@ class Donation extends Model
         'tripay_pay_code',
         'expired_at',
         'paid_at',
+        'proof_image',
+        'proof_uploaded_at',
     ];
 
     protected function casts(): array
@@ -46,6 +48,7 @@ class Donation extends Model
             'total_amount' => 'decimal:2',
             'expired_at' => 'datetime',
             'paid_at' => 'datetime',
+            'proof_uploaded_at' => 'datetime',
         ];
     }
 

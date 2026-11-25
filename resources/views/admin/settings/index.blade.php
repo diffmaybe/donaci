@@ -123,7 +123,7 @@
                                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-700">
                     </div>
                 </div>
-           <!-- 2. PENGATURAN PEMILIHAN METODE PEMBAYARAN & TRANSFER MANUAL BSI -->
+           <!-- 2. PENGATURAN PEMILIHAN METODE PEMBAYARAN & TRANSFER BSI -->
             <div id="payment-method-section"
                  class="bg-white rounded-2xl border-2 border-slate-200 shadow-xs p-6 space-y-6" 
                  x-data="{ 
@@ -170,9 +170,9 @@
                                 <span id="banner-label-idle" x-show="!mode" style="{{ ($settings['payment_method_mode'] ?? '') ? 'display: none;' : '' }}">Status Pemilihan Metode Pembayaran:</span>
                             </span>
                             <span class="font-black text-slate-900 text-base sm:text-lg">
-                                <span id="banner-text-both" x-show="mode === 'both'" style="{{ ($settings['payment_method_mode'] ?? '') === 'both' ? '' : 'display: none;' }}">Keduanya Aktif (Tripay Otomatis & Transfer BSI Manual)</span>
+                                <span id="banner-text-both" x-show="mode === 'both'" style="{{ ($settings['payment_method_mode'] ?? '') === 'both' ? '' : 'display: none;' }}">Keduanya Aktif (Tripay Otomatis & BSI)</span>
                                 <span id="banner-text-tripay" x-show="mode === 'tripay'" style="{{ ($settings['payment_method_mode'] ?? '') === 'tripay' ? '' : 'display: none;' }}">Hanya Tripay Otomatis (QRIS, VA Bank, Minimarket)</span>
-                                <span id="banner-text-bsi" x-show="mode === 'manual_bsi'" style="{{ ($settings['payment_method_mode'] ?? '') === 'manual_bsi' ? '' : 'display: none;' }}">Hanya Transfer Manual BSI (Bebas Biaya Gateway)</span>
+                                <span id="banner-text-bsi" x-show="mode === 'manual_bsi'" style="{{ ($settings['payment_method_mode'] ?? '') === 'manual_bsi' ? '' : 'display: none;' }}">Hanya BSI (Bebas Biaya Gateway)</span>
                                 <span id="banner-text-empty" x-show="!mode" style="{{ ($settings['payment_method_mode'] ?? '') ? 'display: none;' : '' }}" class="text-amber-800">Belum Ada Metode Yang Dipilih (Klik salah satu kartu di bawah)</span>
                             </span>
                         </div>
@@ -275,7 +275,7 @@
                             </div>
                         </div>
 
-                        <!-- KARTU 2: HANYA MANUAL BSI -->
+                        <!-- KARTU 2: HANYA BSI -->
                         <div id="card-manual_bsi"
                              role="button"
                              tabindex="0"
@@ -303,7 +303,7 @@
                                         </div>
                                         <div>
                                             <h3 class="text-base font-extrabold text-slate-900 group-hover:text-emerald-950">
-                                                Transfer Manual BSI
+                                                BSI
                                             </h3>
                                             <span class="text-xs text-emerald-800 font-semibold block">
                                                 Hanya Rekening BSI
@@ -350,7 +350,7 @@
                             </div>
                         </div>
 
-                        <!-- KARTU 3: KEDUANYA AKTIF (TRIPAY + MANUAL BSI) -->
+                        <!-- KARTU 3: KEDUANYA AKTIF (TRIPAY + BSI) -->
                         <div id="card-both"
                              role="button"
                              tabindex="0"
@@ -381,7 +381,7 @@
                                                 Keduanya Aktif
                                             </h3>
                                             <span class="text-xs text-emerald-800 font-semibold block">
-                                                Tripay + Manual BSI
+                                                Tripay + BSI
                                             </span>
                                         </div>
                                     </div>
@@ -428,7 +428,7 @@
                     </div>
                 </div>
 
-                <!-- RINCIAN DATA REKENING TRANSFER MANUAL BSI -->
+                <!-- RINCIAN DATA REKENING BSI -->
                 <div id="bsi-details-section"
                      class="border-t border-slate-200 pt-5 space-y-4" 
                      x-show="mode === 'both' || mode === 'manual_bsi'"
@@ -483,7 +483,7 @@
 
                         <div>
                             <label for="bsi_whatsapp_confirmation" class="block text-sm font-bold text-slate-800 mb-1">
-                                Nomor WhatsApp Konfirmasi Transfer Manual
+                                Nomor WhatsApp Konfirmasi Transfer BSI
                             </label>
                             <input type="text" 
                                    id="bsi_whatsapp_confirmation" 
@@ -497,7 +497,7 @@
 
                     <div>
                         <label for="bsi_instruction" class="block text-sm font-bold text-slate-800 mb-1">
-                            Petunjuk / Pesan untuk Donatur (Manual BSI)
+                            Petunjuk / Pesan untuk Donatur (BSI)
                         </label>
                         <textarea id="bsi_instruction" 
                                   name="bsi_instruction" 

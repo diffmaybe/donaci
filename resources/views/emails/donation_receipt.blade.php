@@ -10,11 +10,12 @@
         <!-- Header -->
         <div style="background-color: #0D6838; padding: 24px; text-align: center; color: #FFFFFF;">
             @php
-                $logoUrl = asset('images/logo-yakesma.png');
+                // Gunakan URL publik online resmi YAKESMA agar Google Image Proxy / Gmail dapat me-load gambar tanpa broken icon
+                $logoUrl = 'https://images.seeklogo.com/logo-png/38/1/yakesma-laznas-logo-png_seeklogo-386122.png';
             @endphp
-            <div style="margin-bottom: 12px;">
-                <div style="background-color: #FFFFFF; display: inline-block; padding: 6px 18px; border-radius: 8px;">
-                    <img src="{{ $logoUrl }}" alt="{{ $institutionName }}" style="height: 40px; width: auto; max-width: 220px; display: block; border: 0;">
+            <div style="margin-bottom: 14px;">
+                <div style="background-color: #FFFFFF; display: inline-block; padding: 8px 20px; border-radius: 10px;">
+                    <img src="{{ $logoUrl }}" alt="{{ $institutionName }}" style="height: 44px; width: auto; max-width: 220px; display: block; border: 0;">
                 </div>
             </div>
             <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #DCFCE7; font-weight: bold;">
@@ -54,7 +55,7 @@
                 </tr>
                 <tr style="border-bottom: 1px solid #E2E8F0;">
                     <td style="padding: 10px 0; color: #64748B;">Metode Pembayaran</td>
-                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">{{ $donation->payment_channel === 'MANUAL_BSI' ? 'Transfer Manual BSI' : $donation->payment_channel . ' (Tripay)' }}</td>
+                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">{{ $donation->payment_channel === 'MANUAL_BSI' ? 'BSI' : $donation->payment_channel . ' (Tripay)' }}</td>
                 </tr>
                 <tr style="border-bottom: 1px solid #E2E8F0;">
                     <td style="padding: 10px 0; color: #64748B;">Nominal Donasi Murni</td>

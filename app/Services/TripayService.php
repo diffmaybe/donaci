@@ -46,6 +46,13 @@ class TripayService
                     'fee_percent' => 0.7,
                     'icon' => 'qr-code',
                 ],
+                'QRIS2' => [
+                    'code' => 'QRIS2',
+                    'name' => 'QRIS (Semua Bank & Dompet Digital: GoPay, OVO, ShopeePay, BCA, dll)',
+                    'fee_flat' => 750,
+                    'fee_percent' => 0.7,
+                    'icon' => 'qr-code',
+                ],
             ],
             'Transfer Virtual Account Bank' => [
                 'BCAVA' => [
@@ -164,8 +171,14 @@ class TripayService
         // Buat Signature HMAC-SHA256
         $signature = hash_hmac('sha256', $this->merchantCode.$merchantRef.$totalAmount, $this->privateKey);
 
+        $method = $donation->payment_channel;
+        // Tripay menggunakan kode QRIS2 untuk pembayaran dinamis QRIS di sandbox & merchant terkini
+        if ($method === 'QRIS') {
+            $method = 'QRIS2';
+        }
+
         $payload = [
-            'method' => $donation->payment_channel,
+            'method' => $method,
             'merchant_ref' => $merchantRef,
             'amount' => $totalAmount,
             'customer_name' => $donation->donor_name,
@@ -219,13 +232,17 @@ class TripayService
                     'reference' => $data['reference'] ?? null,
                     'pay_code' => $data['pay_code'] ?? null,
                     'qr_url' => $data['qr_url'] ?? null,
-                    'pay_url' => $data['checkout_url'] ?? null,
+                    'pay_url' => $data['checkout_url'] ?? $data['pay_url'] ?? null,
                     'expired_time' => $data['expired_time'] ?? now()->addHours(24)->timestamp,
                 ];
             }
 
+            $errorMessage = $response->json('message') ?? 'Gagal membuat transaksi di Tripay';
+            if (str_contains($errorMessage, 'Payment channel is not enabled')) {
+                $errorMessage = "Metode pembayaran {$donation->payment_channel} belum diaktifkan di dashboard Tripay Anda. Silakan pilih metode lain (seperti QRIS atau Virtual Account).";
+            }
             Log::error('Tripay Create Transaction Error: '.$response->body());
-            throw new Exception($response->json('message') ?? 'Gagal membuat transaksi di Tripay');
+            throw new Exception($errorMessage);
         } catch (Exception $e) {
             Log::error('Tripay Exception: '.$e->getMessage());
             throw $e;

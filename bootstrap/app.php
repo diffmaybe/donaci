@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,9 +15,25 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectTo(
-            guests: '/admin/login',
-            users: '/admin'
+            guests: function (Request $request) {
+                if ($request->is('admin') || $request->is('admin/*')) {
+                    return '/admin/login';
+                }
+
+                return '/login';
+            },
+            users: function (Request $request) {
+                if ($request->user()?->role === 'donatur') {
+                    return '/donatur/riwayat';
+                }
+
+                return '/admin';
+            }
         );
+
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

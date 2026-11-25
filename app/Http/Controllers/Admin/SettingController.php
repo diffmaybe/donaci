@@ -33,7 +33,7 @@ class SettingController extends Controller
             'enable_manual_bsi' => Setting::get('enable_manual_bsi', in_array(Setting::get('payment_method_mode', ''), ['both', 'manual_bsi']) ? '1' : '0'),
             'payment_method_mode' => Setting::get('payment_method_mode', ''),
             'bsi_account_number' => Setting::get('bsi_account_number', '7123456789'),
-            'bsi_account_name' => Setting::get('bsi_account_name', Setting::get('institution_name', 'Yayasan Donaci Peduli Ummat')),
+            'bsi_account_name' => Setting::get('bsi_account_name', Setting::get('institution_name', 'LAznas Yakesma Riau')),
             'bsi_bank_name' => Setting::get('bsi_bank_name', 'Bank Syariah Indonesia (BSI)'),
             'bsi_instruction' => Setting::get('bsi_instruction', 'Silakan transfer tepat sesuai nominal donasi ke rekening BSI di atas. Setelah transfer, konfirmasi otomatis akan diverifikasi oleh admin.'),
             'bsi_whatsapp_confirmation' => Setting::get('bsi_whatsapp_confirmation', Setting::get('institution_phone', '081234567890')),

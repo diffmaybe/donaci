@@ -160,7 +160,7 @@
                             </div>
                             <div>
                                 <div class="text-sm sm:text-base font-extrabold text-slate-900">
-                                    Transfer Manual BSI
+                                    BSI
                                 </div>
                                 
                             </div>
@@ -181,7 +181,7 @@
                                 @click="activeTab = 'bsi'; $wire.selectPaymentChannel('MANUAL_BSI')" 
                                 :class="activeTab === 'bsi' ? 'bg-emerald-800 text-white font-bold shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium'"
                                 class="px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition cursor-pointer">
-                            Transfer Manual BSI
+                            BSI
                         </button>
                     @endif
                     <button type="button" 
@@ -216,7 +216,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <div class="text-sm font-extrabold text-slate-900">
-                                        Transfer Manual BSI
+                                        BSI
                                     </div>              
                                 </div>
                             </div>
@@ -364,6 +364,9 @@
                             <span class="text-emerald-700 text-xs font-black">✓</span>
                         @endif
                     </button>
+                    <p class="text-[11px] text-slate-500 col-span-2 mt-1">
+                        * Catatan: Saluran pembayaran gerai minimarket harus telah diaktifkan di dashboard merchant Tripay Anda.
+                    </p>
                 </div>
             @endif
 

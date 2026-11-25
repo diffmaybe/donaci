@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\CampaignCategory;
 use App\Models\Donation;
 use App\Models\Setting;
+use App\Models\Slider;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -38,8 +39,10 @@ class HomeController extends Controller
         $totalDonors = (int) Donation::where('payment_status', 'paid')->count();
         $totalPrograms = (int) Campaign::count();
 
-        $institutionName = Setting::get('institution_name', 'Donaci Peduli Sesama');
+        $institutionName = Setting::get('institution_name', 'Yakesma Riau');
         $institutionTagline = Setting::get('institution_tagline', 'Platform Donasi Amanah, Transparan, & Sahabat Semua Usia');
+
+        $sliders = Slider::where('is_active', true)->orderBy('order')->latest()->get();
 
         return view('front.home', compact(
             'campaigns',
@@ -49,7 +52,8 @@ class HomeController extends Controller
             'totalDonors',
             'totalPrograms',
             'institutionName',
-            'institutionTagline'
+            'institutionTagline',
+            'sliders'
         ));
     }
 }

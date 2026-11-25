@@ -193,10 +193,10 @@
         </div>
     </div>
 
-    <!-- STICKY ACTION BAR ON MOBILE -->
+    <!-- STICKY ACTION BAR (SELALU MENGAMBANG DI BAWAH FRAME MOBILE) -->
     @if($campaign->status === 'active' && ! $campaign->isExpired())
-        <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 z-40 sm:hidden shadow-lg">
-            <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+        <div class="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
+            <div class="max-w-[480px] mx-auto pointer-events-auto bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-xl border-x border-slate-200/80 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <span class="text-[10px] text-slate-500 font-bold block uppercase">Terkumpul:</span>
                     <span class="text-sm font-black text-emerald-900 truncate block">Rp {{ number_format($campaign->collected_amount, 0, ',', '.') }}</span>

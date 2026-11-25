@@ -164,6 +164,6 @@ class DonationFlowTest extends TestCase
         // Gmail clips any email >= 102 KB (104,448 bytes). Our email should be well below 50 KB (typically ~6 KB).
         $this->assertLessThan(50 * 1024, strlen($html), 'Email HTML must be under 50 KB to prevent Gmail from clipping');
         $this->assertStringNotContainsString('data:image', $html, 'Email body must not contain base64 image data URIs');
-        $this->assertStringContainsString('images/logo-yakesma.png', $html);
+        $this->assertStringContainsString('yakesma-laznas-logo-png_seeklogo-386122.png', $html);
     }
 }

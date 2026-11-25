@@ -44,9 +44,14 @@
                     </div>
 
                     <div>
-                        <label for="category_id" class="block text-sm font-bold text-slate-800 mb-1.5">
-                            Kategori Program <span class="text-rose-600">*</span>
-                        </label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="category_id" class="block text-sm font-bold text-slate-800">
+                                Kategori Program <span class="text-rose-600">*</span>
+                            </label>
+                            <a href="{{ route('admin.categories.index') }}" target="_blank" class="text-xs text-emerald-700 hover:text-emerald-800 font-bold hover:underline">
+                                + Kelola Kategori
+                            </a>
+                        </div>
                         <select id="category_id" name="category_id" required class="w-full px-4 py-3 border border-slate-300 rounded-xl font-medium focus:ring-2 focus:ring-emerald-700 bg-white text-slate-900">
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" {{ old('category_id', $campaign->category_id) == $category->id ? 'selected' : '' }}>

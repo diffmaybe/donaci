@@ -26,6 +26,8 @@ class User extends Authenticatable
         'password',
         'role',
         'phone',
+        'status',
+        'is_active',
     ];
 
     /**
@@ -48,7 +50,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isApproved(): bool
+    {
+        return (bool) $this->is_active && $this->status === 'active';
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
     }
 
     /**

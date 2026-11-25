@@ -27,6 +27,8 @@ class CampaignSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'role' => 'superadmin',
                 'phone' => '081234567890',
+                'status' => 'active',
+                'is_active' => true,
             ]
         );
 
