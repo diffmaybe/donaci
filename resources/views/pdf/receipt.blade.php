@@ -83,8 +83,30 @@
         .stamp-box {
             float: right;
             text-align: center;
-            width: 200px;
+            width: 220px;
             margin-top: 20px;
+        }
+        .signature-area {
+            position: relative;
+            width: 200px;
+            height: 76px;
+            margin: 6px auto 2px auto;
+        }
+        .stamp-overlay {
+            position: absolute;
+            top: 2px;
+            left: 12px;
+            width: 160px;
+            height: auto;
+            z-index: 1;
+        }
+        .signature-img {
+            position: absolute;
+            top: 14px;
+            left: 34px;
+            width: 134px;
+            height: auto;
+            z-index: 2;
         }
     </style>
 </head>
@@ -95,6 +117,12 @@
             $logoPath = public_path('images/logo.png');
         }
         $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : null;
+
+        $stampPath = public_path('images/stamp-yakesma.png');
+        $stampBase64 = file_exists($stampPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($stampPath)) : $logoBase64;
+
+        $signaturePath = public_path('images/signature.png');
+        $signatureBase64 = file_exists($signaturePath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($signaturePath)) : null;
     @endphp
 
     <div class="header">
@@ -191,8 +219,15 @@
         <div class="stamp-box">
             <p style="margin: 0; font-size: 11px; color: #64748B;">Dikeluarkan Sah Oleh:</p>
             <strong style="color: #0D6838;">{{ $institutionName }}</strong>
-            <div style="height: 50px;"></div>
-            <p style="margin: 0; font-weight: bold; border-top: 1px dashed #CBD5E1; padding-top: 5px;">Bendahara Yayasan</p>
+            <div class="signature-area">
+                @if($stampBase64)
+                    <img src="{{ $stampBase64 }}" alt="Stempel {{ $institutionName }}" class="stamp-overlay">
+                @endif
+                @if($signatureBase64)
+                    <img src="{{ $signatureBase64 }}" alt="Tanda Tangan" class="signature-img">
+                @endif
+            </div>
+            <p style="margin: 0; font-weight: bold; border-top: 1px dashed #CBD5E1; padding-top: 5px; position: relative; z-index: 3;">Indra Kurniawan, S.E., M.E.</p>
         </div>
         <div style="clear: both;"></div>
     </div>
